@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
-<!-- RRL PORTAL v1.2 (Nov 11 2026: Commercial loans panel for admins and people an admin switches on; v1.1 Nov 9: approvals and compliance go to Victoria). Shell only: no content lives in this file. Everything is served by the login service after sign-in. -->
+<!-- RRL PORTAL v1.4 (Dec 1 2026: Pre-qualification letter tab for admins; v1.2 Nov 11: Commercial loans panel for admins and people an admin switches on; v1.1 Nov 9: approvals and compliance go to Victoria). Shell only: apart from the pre-qualification letterhead and its standard wording, no content lives in this file. Everything else is served by the login service after sign-in. -->
 <style>
 :root{--red:#CA1E17;--red-deep:#9E140F;--ink:#1A1A1A;--grey:#838383;--slate:#5B5B5B;--stone:#F3F1EE;--paper:#fff;--rule:#DAD6D0;--ok:#1F7A3A;--warn:#9A6400}
 *{box-sizing:border-box}
@@ -109,6 +109,37 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--slat
 .sh-foot{border-top:2px solid var(--ink);padding-top:7px;display:flex;justify-content:space-between;gap:14px;align-items:flex-end;font-size:11px;color:var(--slate);flex-wrap:wrap}
 .sh-foot .sh-part{flex:0 0 auto;color:var(--ink)}
 .sh-foot input[type=text]{flex:0 0 140px;width:140px}
+/* pre-qualification letter (admins): boxes on the left, the letter on the right. Nothing typed about a borrower is saved or sent. */
+.pq-grid{display:grid;grid-template-columns:minmax(290px,370px) minmax(0,1fr);gap:22px;align-items:start}
+.pq-form{background:var(--paper);padding:20px 20px 24px;border-top:3px solid var(--red)}
+.pq-form h2{font-size:21px;margin:0 0 2px}
+.pq-form h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--slate);margin:22px 0 0;padding-top:14px;border-top:1px solid var(--rule)}
+.pq-form label{margin:12px 0 5px}
+.pq-form textarea{min-height:118px;resize:vertical;line-height:1.4;font-size:14.5px}
+.pq-form .hint{font-size:12.5px;color:var(--slate);margin-top:4px}
+.pq-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pq-scroll{overflow-x:auto;padding-bottom:6px}
+.sheet.pq{display:flex;flex-direction:column;width:8.5in;max-width:none;min-height:11in;padding:.42in .72in .38in;font-size:13.5px;line-height:1.42}
+.pq-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.pq-head img{height:80px;width:auto;display:block}
+.pq-co{text-align:right;font-size:11.5px;color:var(--slate);line-height:1.5}
+.pq-co b{display:block;color:var(--ink);font-size:14.5px}
+.pq-title{font-size:25px;text-align:center;margin:22px 0 18px}
+.pq-kv{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 12px;margin:0}
+.pq-kv dt{color:var(--slate)}
+.pq-kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.pq-p{margin:14px 0 11px}
+.pq-terms{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:9px 0}
+.pq-cond{margin:8px 0 0;padding-left:22px}
+.pq-cond li{margin:3px 0}
+.pq-note{font-size:11.5px;color:var(--slate);margin:14px 0 0}
+.pq-sign{margin-top:20px}
+.pq-sign .nm{font-weight:700;font-size:14.5px;margin-top:38px;text-transform:uppercase;letter-spacing:.02em}
+.pq-sign .co{font-weight:700;margin-top:8px}
+.pq-sign .sm{font-size:12.5px;color:var(--slate)}
+.pq-foot{margin-top:auto;border-top:2px solid var(--ink);padding-top:8px;font-size:11px;color:var(--slate);text-align:center}
+.pq-blank{color:#B9B4AC;font-weight:400}
+@media (max-width:920px){.pq-grid{grid-template-columns:minmax(0,1fr)}}
 @media print{
   @page{size:Letter;margin:0}
   body{background:#fff}
@@ -116,6 +147,8 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--slat
   main{padding:0}.wrap{max-width:none;padding:0}
   .sheet{box-shadow:none;max-width:none;width:8.5in;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .sheet input[type=text]:focus{background:transparent}
+  .pq-grid{display:block}.pq-scroll{overflow:visible;padding:0}
+  .sheet.pq{min-height:10.97in}.pq-blank{visibility:hidden}
 }
 @media (max-width:640px){.who{text-align:left}.who .row{justify-content:flex-start}
   .sheet{padding:18px 14px}.sh-head{flex-wrap:wrap}.sh-head h1{font-size:23px}.sh-row{grid-template-columns:minmax(0,1fr)}
@@ -271,7 +304,7 @@ $('f-change').addEventListener('submit', function(e){
 });
 $('c-cancel').addEventListener('click', function(){ $('gate').classList.add('hidden'); $('app').classList.remove('hidden'); });
 
-function signOutLocal(text){ S.token = null; S.me = null; S.data = null; S.crm = null; CLV = {}; ss(KEY, null); showGate('login'); if (text) msg(text); }
+function signOutLocal(text){ S.token = null; S.me = null; S.data = null; S.crm = null; CLV = {}; PQV = {}; ss(KEY, null); showGate('login'); if (text) msg(text); }
 $('btn-out').addEventListener('click', function(){ call('/auth/logout', {}, { quiet: true }).catch(function(){}).then(function(){ signOutLocal(''); }); });
 $('btn-pw').addEventListener('click', function(){ showGate('change'); });
 
@@ -283,6 +316,7 @@ function adminView(){ return isAdmin() && S.view === 'admin'; }
 function canCommercial(){ return !!(S.me && S.me.commercial) && (!isAdmin() || S.view === 'admin'); }
 function tabsFor(){
   var t = [['home','Home'],['leads','Website leads'],['docs','Document checklists'],['work','How a loan moves'],['market','Marketing & compliance'],['contacts','Contacts']];
+  if (canPrequal()) t.push(['prequal','Pre-qualification letter']);
   if (canCommercial()) t.push(['commercial','Commercial loans']);
   if (adminView()) t.push(['admin','Admin']);
   return t;
@@ -303,7 +337,7 @@ function render(){
   $('view-switch').classList.toggle('hidden', !isAdmin());
   $('btn-view').textContent = S.view === 'admin' ? 'Standard view' : 'Admin view';
   var v = $('views'); v.textContent = '';
-  var fn = { home: vHome, leads: vLeads, docs: vDocs, work: vWork, market: vMarket, contacts: vContacts, commercial: vCommercial, admin: vAdmin }[S.tab];
+  var fn = { home: vHome, leads: vLeads, docs: vDocs, work: vWork, market: vMarket, contacts: vContacts, commercial: vCommercial, prequal: vPrequal, admin: vAdmin }[S.tab];
   fn(v);
   call('/auth/log', { page: '/portal#' + S.tab }, { quiet: true }).catch(function(){});
 }
@@ -535,6 +569,125 @@ function drawCommercial(v, f){
     ]),
   ]));
   v.appendChild(el('div', { class: 'sheet', id: 'cl-sheet' }, kids));
+}
+
+/* ---------- pre-qualification letter ----------
+   Admins only for now. The boxes on the left fill the letter on the right; "Print or save as PDF" gives the finished page.
+   Nothing typed about a borrower is sent anywhere or saved: it lives on the page until the person prints, starts a new letter or signs out.
+   Only the "Signed by" block is remembered, and only in this browser, so it does not have to be retyped. */
+var PQV = {}, PQKEY = 'rrl_pq_signer';
+var PQ_CO = { name: 'Red Rock Lending, LLC', kind: 'Mortgage Brokerage', addr1: '121 South Orange Avenue, Suite 1100N', addr2: 'Orlando, Florida 32801', phone: '321-446-5410', web: 'redrocklendingusa.com', nmls: 'NMLS #2907648 (pending approval)' };
+var PQ_INTRO = 'We are pleased to inform you that, based on a preliminary review of the information you provided, your mortgage loan request has been pre-qualified under the following terms and conditions:';
+var PQ_NOTE = 'This pre-qualification is based on a preliminary review of the information provided. It is not a loan approval or a commitment to lend. Final approval is subject to full underwriting and verification by the lender.';
+function canPrequal(){ return adminView(); }
+function pqLs(k, v){ try{ if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); }catch(e){ return null; } }
+function pqToday(){ return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }); }
+function pqMoney(t){
+  var s = String(t || '').trim();
+  if (!/^\$?\d[\d,]*(\.\d{1,2})?$/.test(s)) return s;
+  var n = Number(s.replace(/[$,]/g, '')); if (!isFinite(n)) return s;
+  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: s.indexOf('.') >= 0 ? 2 : 0, maximumFractionDigits: 2 });
+}
+function pqCondDefault(){
+  return ['Fully executed Purchase Agreement with purchase amount not to exceed ' + (PQV.price || 'the purchase price above'),
+    'Clear title commitment including 12-month chain of title',
+    'Homeowners insurance to cover the loan amount with 100% replacement coverage',
+    'Any additional documents requested by the lender'].join('\n');
+}
+function pqCond(){ return PQV.cond != null ? PQV.cond : pqCondDefault(); }
+function pqInit(keepSigner){
+  var s = {}; try{ s = JSON.parse(pqLs(PQKEY) || '{}') || {}; }catch(e){ s = {}; }
+  if (keepSigner) ['s_name','s_phone','s_nmls','s_email','co_nmls'].forEach(function(k){ if (PQV[k] != null) s[k] = PQV[k]; });
+  PQV = { _on: 1, date: pqToday(), address: 'TBD', intro: PQ_INTRO, note: PQ_NOTE, cond: null,
+    s_name: s.s_name != null ? s.s_name : (S.me && S.me.name || ''), s_phone: s.s_phone != null ? s.s_phone : PQ_CO.phone,
+    s_nmls: s.s_nmls || '', s_email: s.s_email != null ? s.s_email : (S.me && S.me.email || ''), co_nmls: s.co_nmls != null ? s.co_nmls : PQ_CO.nmls };
+}
+function pqSaveSigner(){ pqLs(PQKEY, JSON.stringify({ s_name: PQV.s_name, s_phone: PQV.s_phone, s_nmls: PQV.s_nmls, s_email: PQV.s_email, co_nmls: PQV.co_nmls })); }
+function vPrequal(v){
+  if (!PQV._on) pqInit();
+  var sheetBox = el('div', { class: 'pq-scroll' }), condBox = null;
+  function draw(){ sheetBox.textContent = ''; sheetBox.appendChild(pqSheet()); }
+  function field(k, label, o){
+    o = o || {};
+    var i = el(o.area ? 'textarea' : 'input', { id: 'pq-' + k, type: o.area ? null : 'text', autocomplete: 'off', placeholder: o.ph || null });
+    i.value = k === 'cond' ? pqCond() : (PQV[k] || '');
+    if (o.area && o.rows) i.style.minHeight = (o.rows * 21 + 24) + 'px';
+    i.addEventListener('input', function(){
+      PQV[k] = i.value;
+      if (k === 'price' && PQV.cond == null && condBox) condBox.value = pqCondDefault();
+      if (o.signer) pqSaveSigner();
+      draw();
+    });
+    if (o.money) i.addEventListener('blur', function(){ var m = pqMoney(i.value); if (m !== i.value){ i.value = m; PQV[k] = m; if (k === 'price' && PQV.cond == null && condBox) condBox.value = pqCondDefault(); draw(); } });
+    if (k === 'cond') condBox = i;
+    return el('div', null, [el('label', { for: 'pq-' + k, text: label }), i, o.hint ? el('div', { class: 'hint', text: o.hint }) : null]);
+  }
+  function printIt(){
+    if (!(PQV.borrower || '').trim()){ toast('Type the borrower’s name first.'); var b = $('pq-borrower'); if (b) b.focus(); return; }
+    var t = document.title; document.title = 'Red Rock Lending - Pre-Qualification Letter - ' + PQV.borrower.trim();
+    window.print(); setTimeout(function(){ document.title = t; }, 800);
+  }
+  v.appendChild(el('div', { class: 'no-print' }, [
+    el('h1', { text: 'Pre-qualification letter', style: 'font-size:32px;margin-bottom:8px' }),
+    el('p', { text: 'Fill in the boxes on the left. The letter on the right changes as you type. When it reads right, press “Print or save as PDF”. Nothing about the borrower is saved here, so save the PDF before you leave this page.', style: 'margin:0 0 14px;color:var(--slate);max-width:800px' }),
+    el('div', { class: 'row', style: 'margin-bottom:20px' }, [
+      el('button', { class: 'btn', text: 'Print or save as PDF', onclick: printIt }),
+      el('button', { class: 'btn ghost', text: 'Start a new letter', onclick: function(){ if (!confirm('Clear this letter and start a new one? Your “Signed by” details stay.')) return; pqInit(true); S.tab = 'prequal'; render(); } }),
+    ]),
+  ]));
+  var form = el('div', { class: 'pq-form no-print' }, [
+    el('h2', { text: 'Fill in the letter' }),
+    el('div', { class: 'hint', text: 'Leave a loan-terms box empty and that line is left off the letter.' }),
+    el('h3', { text: 'Borrower' }),
+    field('date', 'Date'),
+    field('borrower', 'Borrower’s name'),
+    field('address', 'Subject property address', { hint: 'Leave as TBD if there is no property yet.' }),
+    el('h3', { text: 'Loan terms' }),
+    el('div', { class: 'pq-two' }, [field('price', 'Purchase price', { money: 1, ph: '$' }), field('loan', 'Loan amount', { money: 1, ph: '$ or %' })]),
+    field('term', 'Term'),
+    el('div', { class: 'pq-two' }, [field('rate', 'Interest rate'), field('ltv', 'LTV')]),
+    el('div', { class: 'pq-two' }, [field('closing', 'Closing date'), field('type', 'Type of loan')]),
+    el('h3', { text: 'Wording' }),
+    field('intro', 'Opening paragraph', { area: 1, rows: 5 }),
+    field('cond', 'Conditions', { area: 1, rows: 6, hint: 'One condition per line. They are numbered on the letter.' }),
+    field('note', 'Closing note', { area: 1, rows: 4 }),
+    el('h3', { text: 'Signed by' }),
+    el('div', { class: 'hint', text: 'Remembered on this computer, so you only type it once.' }),
+    field('s_name', 'Name', { signer: 1, hint: 'As it appears on your NMLS record.' }),
+    el('div', { class: 'pq-two' }, [field('s_phone', 'Phone', { signer: 1 }), field('s_nmls', 'Your NMLS number', { signer: 1 })]),
+    field('s_email', 'Email', { signer: 1 }),
+    field('co_nmls', 'Company NMLS line', { signer: 1 }),
+  ]);
+  v.appendChild(el('div', { class: 'pq-grid' }, [form, sheetBox]));
+  draw();
+}
+function pqSheet(){
+  function val(k, blank){ var t = (PQV[k] || '').trim(); return t ? el('dd', { text: t }) : el('dd', { class: 'pq-blank', text: blank || '________________' }); }
+  var terms = [['price','Purchase Price'],['loan','Loan Amount'],['term','Term'],['rate','Interest Rate'],['ltv','LTV'],['closing','Closing Date'],['type','Type of Loan']]
+    .filter(function(t){ return (PQV[t[0]] || '').trim(); });
+  var conds = pqCond().split('\n').map(function(x){ return x.replace(/^\s*\d+[.)]\s*/, '').trim(); }).filter(Boolean);
+  var termKids = []; terms.forEach(function(t){ termKids.push(el('dt', { text: t[1] + ':' })); termKids.push(el('dd', { text: PQV[t[0]].trim() })); });
+  var sn = (PQV.s_nmls || '').trim();
+  return el('div', { class: 'sheet pq', id: 'pq-sheet' }, [
+    el('div', { class: 'pq-head' }, [
+      el('img', { src: 'logo.png', alt: 'Red Rock Lending' }),
+      el('div', { class: 'pq-co' }, [el('b', { text: PQ_CO.name }), PQ_CO.kind, el('br'), PQ_CO.addr1, el('br'), PQ_CO.addr2, el('br'), PQ_CO.phone + ' · ' + PQ_CO.web]),
+    ]),
+    el('h1', { class: 'pq-title', text: 'Pre-Qualification Letter' }),
+    el('dl', { class: 'pq-kv' }, [el('dt', { text: 'Date:' }), val('date'), el('dt', { text: 'Borrower’s Name:' }), val('borrower'), el('dt', { text: 'Subject Property Address:' }), val('address')]),
+    el('p', { class: 'pq-p' }, [el('strong', { text: 'Congratulations!' }), el('br'), (PQV.intro || '').trim()]),
+    termKids.length ? el('dl', { class: 'pq-kv pq-terms' }, termKids) : el('div', { class: 'pq-terms pq-blank', text: 'The loan terms you fill in appear here.' }),
+    conds.length ? el('div', null, [el('p', { class: 'pq-p', style: 'margin-bottom:0', text: 'The following closing and underwriting conditions must be satisfied prior to the closing date:' }), el('ol', { class: 'pq-cond' }, conds.map(function(c){ return el('li', { text: c }); }))]) : null,
+    (PQV.note || '').trim() ? el('p', { class: 'pq-note', text: PQV.note.trim() }) : null,
+    el('div', { class: 'pq-sign' }, [
+      el('div', { text: 'Regards,' }),
+      el('div', { class: 'nm', text: (PQV.s_name || '').trim() }),
+      el('div', { class: 'sm', text: [(PQV.s_phone || '').trim(), sn ? 'NMLS# ' + sn.replace(/^NMLS\s*#?\s*/i, '') : '', (PQV.s_email || '').trim()].filter(Boolean).join(' · ') }),
+      el('div', { class: 'co', text: PQ_CO.name }),
+      el('div', { class: 'sm', text: (PQV.co_nmls || '').trim() }),
+    ]),
+    el('div', { class: 'pq-foot', text: PQ_CO.name + ' · ' + PQ_CO.addr1 + ', ' + PQ_CO.addr2 + ' · ' + PQ_CO.phone + ' · ' + PQ_CO.web }),
+  ]);
 }
 
 /* ---------- admin ---------- */
